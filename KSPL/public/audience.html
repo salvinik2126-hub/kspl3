@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Audience Live Scoreboard — KSPL Season 3</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-cluster">
+        <a href="/" style="display:flex;align-items:center;gap:12px;">
+          <img id="brand-logo" class="brand-logo" src="/assets/kspl-logo.jpg" alt="KSPL Logo" />
+          <div>
+            <h1 id="brand-title" class="brand-title">Koshti Salvi Premier League</h1>
+            <div id="brand-sub" class="brand-sub">Season 3 • Audience Live Scoreboard</div>
+          </div>
+        </a>
+      </div>
+      <div class="topbar-actions">
+        <span id="audience-live-pill" class="pill">Connecting...</span>
+        <span id="my-team-header-pill" class="pill" style="display:none;"></span>
+        <button id="change-team-btn" class="btn btn-sm" style="display:none;">Switch My Team</button>
+        <a href="/admin" class="btn btn-sm">Admin Panel</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="tabs" id="audience-tabs">
+      <button class="tab-btn active" data-aud-tab="all">Live Scoreboard &amp; My Team</button>
+      <button class="tab-btn" data-aud-tab="points">Points Table</button>
+    </div>
+
+    <!-- Step 1: Audience Picks Their Team -->
+    <section id="team-picker-section" class="card" style="display:none;margin-bottom:18px;">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Select Your Team</h2>
+          <p class="muted" style="margin:4px 0 0;">
+            Audience view displays <strong>only your selected team</strong>, the <strong>live scoreboard</strong>, and the <strong>points table</strong>.
+          </p>
+        </div>
+      </div>
+      <div id="audience-team-choices" class="team-grid"></div>
+    </section>
+
+    <!-- Step 2: Scoped View (Live Scoreboard + My Team Only) -->
+    <div id="audience-main-view" style="display:none;">
+      <section id="live-scoreboard-section" style="margin-bottom:18px;"></section>
+      <section id="my-team-section" style="margin-bottom:18px;"></section>
+    </div>
+
+    <!-- Always-Visible Points Table -->
+    <section id="points-table-section"></section>
+  </main>
+
+  <script src="/js/theme.js"></script>
+  <script src="/js/common.js"></script>
+  <script src="/js/audience.js"></script>
+</body>
+</html>

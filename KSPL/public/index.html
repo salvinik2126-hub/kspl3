@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KSPL Season 3 — Live Cricket Scoreboard</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-cluster">
+        <img id="brand-logo" class="brand-logo" src="/assets/kspl-logo.jpg" alt="KSPL Logo" />
+        <div>
+          <h1 id="brand-title" class="brand-title">Koshti Salvi Premier League</h1>
+          <div id="brand-sub" class="brand-sub">Season 3 • Live Tournament Hub</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="scorer-slots-pill" class="pill">Scorer Slots: 0 / 2</span>
+        <span id="live-status-pill" class="pill">Waiting for Match</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card landing-hero">
+      <img id="hero-logo" class="landing-logo" src="/assets/kspl-logo.jpg" alt="Koshti Salvi Premier League Season 3" />
+      <h2 id="hero-title" style="margin: 0 0 6px; font-size: 1.75rem; color: var(--brand-secondary);">
+        Koshti Salvi Premier League
+      </h2>
+      <p id="hero-sub" class="muted" style="margin: 0 0 18px; font-size: 1rem;">
+        Season 3 • Official Live Cricket Scoreboard
+      </p>
+
+      <div id="mini-live-banner" class="card" style="background: rgba(0,0,0,0.28); margin: 16px auto; max-width: 620px; display: none;">
+      </div>
+
+      <div class="role-cards">
+        <div class="card" style="background: rgba(0,0,0,0.22);">
+          <div class="card-header">
+            <h3 class="card-title">Audience Live Portal</h3>
+            <span class="pill pill-ok">Spectators</span>
+          </div>
+          <p class="muted" style="margin: 0 0 16px;">
+            Choose your team to follow their squad roster and watch the real-time live match scoreboard from any phone or screen.
+          </p>
+          <a href="/audience" class="btn btn-primary" style="width: 100%;">Open Audience Scoreboard</a>
+        </div>
+
+        <div class="card" style="background: rgba(0,0,0,0.22);">
+          <div class="card-header">
+            <h3 class="card-title">Admin Scorer Console</h3>
+            <span id="admin-slot-badge" class="pill">Max 2 Devices</span>
+          </div>
+          <p class="muted" style="margin: 0 0 16px;">
+            Manage teams, modify team logos, add players, customize logo theme, and update live scores (strictly limited to 2 active devices).
+          </p>
+          <a href="/admin" class="btn" style="width: 100%;">Open Admin Console</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/theme.js"></script>
+  <script src="/js/common.js"></script>
+  <script>
+    (function () {
+      const { escapeHtml, formatOvers, renderTeamLogo, connectEvents, apiRequest } = window.KSPL;
+
+      function render(state) {
+        if (!state) return;
+        if (state.tournament?.theme) window.KSPLTheme.applyTheme(state.tournament.theme);
+        const logoSrc = state.tournament?.logo || '/assets/kspl-logo.svg';
+        document.getElementById('brand-logo').src = logoSrc;
+        document.getElementById('hero-logo').src = logoSrc;
+        document.getElementById('brand-title').textContent = state.tournament?.name || 'Koshti Salvi Premier League';
+        document.getElementById('hero-title').textContent = state.tournament?.name || 'Koshti Salvi Premier League';
+        document.getElementById('brand-sub').textContent = `${state.tournament?.season || 'Season 3'} • Live Tournament Hub`;
+        document.getElementById('hero-sub').textContent = `${state.tournament?.season || 'Season 3'} • Official Live Cricket Scoreboard`;
+
+        const activeCount = (state.adminDevices || []).length;
+        const maxCount = state.maxAdminDevices || 2;
+        document.getElementById('scorer-slots-pill').textContent = `Scorer Slots: ${activeCount} / ${maxCount}`;
+        document.getElementById('admin-slot-badge').textContent = `${activeCount}/${maxCount} Active`;
+
+        const livePill = document.getElementById('live-status-pill');
+        const miniBanner = document.getElementById('mini-live-banner');
+        const m = state.match;
+        if (m && m.status === 'live') {
+          livePill.className = 'pill pill-live';
+          livePill.innerHTML = '<span class="live-dot"></span> LIVE MATCH';
+          const inn = m.innings[m.currentInningsIndex];
+          const batTeam = state.teams.find((t) => t.id === inn.battingTeamId);
+          const bowlTeam = state.teams.find((t) => t.id === inn.bowlingTeamId);
+          miniBanner.style.display = 'block';
+          miniBanner.innerHTML = `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                ${renderTeamLogo(batTeam, 40)}
+                <div style="text-align:left;">
+                  <div style="font-weight:800;">${escapeHtml(batTeam?.name || 'Batting')} vs ${escapeHtml(bowlTeam?.name || 'Bowling')}</div>
+                  <div class="muted">${m.target ? `Target: ${m.target}` : `Innings ${m.currentInningsIndex + 1} • ${m.oversLimit} Overs`}</div>
+                </div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:1.5rem;font-weight:900;color:var(--brand-accent);">${inn.runs}/${inn.wickets}</div>
+                <div class="muted">Overs ${formatOvers(inn.legalBalls)} / ${m.oversLimit}</div>
+              </div>
+            </div>
+          `;
+        } else if (m && m.status === 'completed') {
+          livePill.className = 'pill pill-ok';
+          livePill.textContent = 'Match Completed';
+          miniBanner.style.display = 'block';
+          miniBanner.innerHTML = `<strong>${escapeHtml(m.title)}</strong> — ${escapeHtml(m.resultText || 'Completed')}`;
+        } else {
+          livePill.className = 'pill';
+          livePill.textContent = 'Ready';
+          miniBanner.style.display = 'none';
+        }
+      }
+
+      apiRequest('/api/state', { includeDeviceId: false }).then(render).catch(() => {});
+      connectEvents(render);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "kspl-scoreboard",
+  "version": "1.0.0",
+  "description": "Koshti Salvi Premier League Season 3 - Live Cricket Tournament Scoreboard",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}

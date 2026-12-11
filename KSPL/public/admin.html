@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Console — KSPL Season 3 Scoreboard</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-cluster">
+        <a href="/" style="display:flex;align-items:center;gap:12px;">
+          <img id="brand-logo" class="brand-logo" src="/assets/kspl-logo.jpg" alt="KSPL Logo" />
+          <div>
+            <h1 id="brand-title" class="brand-title">Koshti Salvi Premier League</h1>
+            <div id="brand-sub" class="brand-sub">Season 3 • Admin Scorer Console</div>
+          </div>
+        </a>
+      </div>
+      <div class="topbar-actions">
+        <span id="device-status-pill" class="pill">Checking device slot...</span>
+        <a href="/audience" class="btn btn-sm" target="_blank" rel="noopener">Audience View</a>
+        <button id="release-self-btn" class="btn btn-sm btn-danger" style="display:none;">Release My Slot</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- PIN / 2-Device Lockout Screen -->
+    <section id="auth-gate" class="card lock-banner" style="display:none; max-width: 680px; margin: 24px auto;">
+      <div class="card-header">
+        <h2 id="gate-title" class="card-title">Live Scoring Device Lock (Max 2 Devices)</h2>
+        <span id="gate-pill" class="pill pill-live">Locked</span>
+      </div>
+      <p id="gate-message" class="muted" style="margin-top:0;"></p>
+      <div id="gate-devices-list" class="player-list" style="margin: 14px 0;"></div>
+
+      <div id="gate-pin-wrap" class="form-grid" style="margin-top:12px; display:none;">
+        <div class="field">
+          <label for="gate-pin-input">Admin PIN</label>
+          <input id="gate-pin-input" type="password" class="input" placeholder="Enter Admin PIN" />
+        </div>
+        <div class="field">
+          <label for="gate-device-name">This Device Name</label>
+          <input id="gate-device-name" type="text" class="input" placeholder="e.g. Scorer Tablet 1" />
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+        <button id="gate-retry-btn" class="btn btn-primary">Claim Scorer Slot</button>
+        <a href="/audience" class="btn">Go to Audience Scoreboard</a>
+      </div>
+    </section>
+
+    <!-- Main Authorized Admin Workspace -->
+    <div id="admin-workspace" style="display:none;">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="scorer">Live Scorer</button>
+        <button class="tab-btn" data-tab="points">Points Table</button>
+        <button class="tab-btn" data-tab="teams">Teams &amp; Logos</button>
+        <button class="tab-btn" data-tab="players">Players</button>
+        <button class="tab-btn" data-tab="branding">Branding, Theme &amp; Devices</button>
+      </div>
+
+      <!-- TAB 1: LIVE SCORER -->
+      <section id="tab-scorer" class="tab-panel">
+        <div id="scorer-match-view"></div>
+      </section>
+
+      <!-- TAB 1B: POINTS TABLE -->
+      <section id="tab-points" class="tab-panel" style="display:none;">
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-header">
+            <h2 class="card-title">Tournament Points Table</h2>
+            <span class="pill">Win = 2 pts • Tie/NR = 1 pt</span>
+          </div>
+          <div id="admin-points-table-wrap"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Record Match Result Manually</h3>
+              <span class="muted">Updates Points &amp; NRR</span>
+            </div>
+            <form id="add-points-match-form" class="form-grid">
+              <div class="field">
+                <label for="pts-team-a">Team A (Batted 1st)</label>
+                <select id="pts-team-a" class="input" required></select>
+              </div>
+              <div class="field">
+                <label for="pts-team-b">Team B (Batted 2nd)</label>
+                <select id="pts-team-b" class="input" required></select>
+              </div>
+              <div class="field">
+                <label for="pts-overs">Match Overs</label>
+                <input id="pts-overs" type="number" min="1" max="50" value="6" class="input" required />
+              </div>
+              <div class="field">
+                <label for="pts-runs-a">Team A Runs</label>
+                <input id="pts-runs-a" type="number" min="0" value="0" class="input" required />
+              </div>
+              <div class="field">
+                <label for="pts-overs-a">Team A Overs Faced (e.g. 6.0)</label>
+                <input id="pts-overs-a" type="text" value="6.0" class="input" required />
+              </div>
+              <div class="field">
+                <label>&nbsp;</label>
+                <label style="display:flex;align-items:center;gap:8px;text-transform:none;font-size:0.88rem;color:var(--brand-secondary);cursor:pointer;padding:8px 0;">
+                  <input id="pts-allout-a" type="checkbox" /> Team A All Out
+                </label>
+              </div>
+              <div class="field">
+                <label for="pts-runs-b">Team B Runs</label>
+                <input id="pts-runs-b" type="number" min="0" value="0" class="input" required />
+              </div>
+              <div class="field">
+                <label for="pts-overs-b">Team B Overs Faced (e.g. 5.4)</label>
+                <input id="pts-overs-b" type="text" value="6.0" class="input" required />
+              </div>
+              <div class="field">
+                <label>&nbsp;</label>
+                <label style="display:flex;align-items:center;gap:8px;text-transform:none;font-size:0.88rem;color:var(--brand-secondary);cursor:pointer;padding:8px 0;">
+                  <input id="pts-allout-b" type="checkbox" /> Team B All Out
+                </label>
+              </div>
+              <div class="field">
+                <label for="pts-winner">Match Result</label>
+                <select id="pts-winner" class="input">
+                  <option value="auto">Auto by Runs</option>
+                  <option value="tie">Match Tied / No Result</option>
+                </select>
+              </div>
+              <div class="field" style="justify-content:flex-end;">
+                <button type="submit" class="btn btn-primary">Add to Points Table</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Manual Points / NRR Adjustment</h3>
+              <span class="muted">Optional offset per team</span>
+            </div>
+            <form id="points-adj-form" class="form-grid">
+              <div class="field">
+                <label for="adj-team">Team</label>
+                <select id="adj-team" class="input" required></select>
+              </div>
+              <div class="field">
+                <label for="adj-played">Played Offset</label>
+                <input id="adj-played" type="number" value="0" class="input" />
+              </div>
+              <div class="field">
+                <label for="adj-won">Won Offset</label>
+                <input id="adj-won" type="number" value="0" class="input" />
+              </div>
+              <div class="field">
+                <label for="adj-lost">Lost Offset</label>
+                <input id="adj-lost" type="number" value="0" class="input" />
+              </div>
+              <div class="field">
+                <label for="adj-tied">Tie/NR Offset</label>
+                <input id="adj-tied" type="number" value="0" class="input" />
+              </div>
+              <div class="field">
+                <label for="adj-bonus">Bonus / Penalty Pts</label>
+                <input id="adj-bonus" type="number" value="0" class="input" />
+              </div>
+              <div class="field">
+                <label for="adj-nrr">NRR Offset</label>
+                <input id="adj-nrr" type="number" step="0.001" value="0" class="input" />
+              </div>
+              <div class="field" style="justify-content:flex-end;display:flex;flex-direction:row;gap:8px;align-items:flex-end;">
+                <button type="submit" class="btn btn-primary">Save</button>
+                <button type="button" id="adj-reset-btn" class="btn">Reset</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px;">
+          <div class="card-header">
+            <h3 class="card-title">Completed Match Results</h3>
+            <span id="completed-count-pill" class="pill">0 Matches</span>
+          </div>
+          <div id="completed-matches-list" class="player-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: TEAMS & LOGOS -->
+      <section id="tab-teams" class="tab-panel" style="display:none;">
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-header">
+            <h2 class="card-title">Add New Team</h2>
+            <span class="muted">Upload a logo to auto-detect team color</span>
+          </div>
+          <form id="add-team-form" class="form-grid">
+            <div class="field">
+              <label for="new-team-name">Team Name</label>
+              <input id="new-team-name" class="input" required placeholder="e.g. Salvi Warriors" />
+            </div>
+            <div class="field">
+              <label for="new-team-short">Short Code (3-4 chars)</label>
+              <input id="new-team-short" class="input" maxlength="5" placeholder="e.g. SLW" />
+            </div>
+            <div class="field">
+              <label for="new-team-color">Team Color</label>
+              <input id="new-team-color" type="color" class="input" value="#E2C063" style="height:40px;padding:3px;" />
+            </div>
+            <div class="field">
+              <label for="new-team-logo">Team Logo (Optional)</label>
+              <input id="new-team-logo" type="file" accept="image/*" class="input" />
+            </div>
+            <div class="field" style="justify-content:flex-end;">
+              <button type="submit" class="btn btn-primary">Add Team</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="teams-list" class="team-grid"></div>
+      </section>
+
+      <!-- TAB 3: PLAYERS -->
+      <section id="tab-players" class="tab-panel" style="display:none;">
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-header">
+            <h2 class="card-title">Add Player to Team</h2>
+          </div>
+          <form id="add-player-form" class="form-grid">
+            <div class="field">
+              <label for="player-team-select">Select Team</label>
+              <select id="player-team-select" class="input" required></select>
+            </div>
+            <div class="field">
+              <label for="new-player-name">Player Name</label>
+              <input id="new-player-name" class="input" required placeholder="e.g. Rahul Salvi" />
+            </div>
+            <div class="field">
+              <label for="new-player-role">Role</label>
+              <select id="new-player-role" class="input">
+                <option value="Batsman">Batsman</option>
+                <option value="Bowler">Bowler</option>
+                <option value="All-Rounder" selected>All-Rounder</option>
+                <option value="Wicketkeeper">Wicketkeeper</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="new-player-jersey">Jersey #</label>
+              <input id="new-player-jersey" type="number" min="0" max="999" class="input" placeholder="e.g. 18" />
+            </div>
+            <div class="field">
+              <label>&nbsp;</label>
+              <label style="display:flex;align-items:center;gap:8px;text-transform:none;font-size:0.9rem;color:var(--brand-secondary);cursor:pointer;padding:8px 0;">
+                <input id="new-player-captain" type="checkbox" /> Team Captain (C)
+              </label>
+            </div>
+            <div class="field" style="justify-content:flex-end;">
+              <button type="submit" class="btn btn-primary">Add Player</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 id="roster-card-title" class="card-title">Team Squad</h2>
+            <span id="roster-count-pill" class="pill">0 Players</span>
+          </div>
+          <div id="players-list" class="player-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: BRANDING, THEME & DEVICES -->
+      <section id="tab-branding" class="tab-panel" style="display:none;">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Tournament Logo &amp; Auto Theme</h2>
+              <span class="pill">Logo-Driven Colors</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px;flex-wrap:wrap;">
+              <img id="branding-preview-logo" src="/assets/kspl-logo.svg" alt="Tournament Logo" style="width:92px;height:102px;object-fit:contain;background:rgba(255,255,255,0.06);border-radius:12px;padding:6px;" />
+              <div style="flex:1;min-width:200px;">
+                <div class="field" style="margin-bottom:10px;">
+                  <label for="tournament-logo-upload">Upload New Tournament Logo</label>
+                  <input id="tournament-logo-upload" type="file" accept="image/*" class="input" />
+                </div>
+                <button id="reset-kspl-logo-btn" type="button" class="btn btn-sm">Restore KSPL Season 3 Logo &amp; Theme</button>
+              </div>
+            </div>
+
+            <div class="swatch-row" id="theme-swatches" style="margin-bottom:14px;"></div>
+
+            <form id="branding-form" class="form-grid">
+              <div class="field">
+                <label for="tournament-name-input">Tournament Name</label>
+                <input id="tournament-name-input" class="input" required />
+              </div>
+              <div class="field">
+                <label for="tournament-season-input">Season / Subtitle</label>
+                <input id="tournament-season-input" class="input" />
+              </div>
+              <div class="field">
+                <label for="theme-primary-input">Primary Color</label>
+                <input id="theme-primary-input" type="color" class="input" style="height:40px;padding:3px;" />
+              </div>
+              <div class="field">
+                <label for="theme-accent-input">Accent / Gold Color</label>
+                <input id="theme-accent-input" type="color" class="input" style="height:40px;padding:3px;" />
+              </div>
+              <div class="field">
+                <label for="theme-secondary-input">Text / Cream Color</label>
+                <input id="theme-secondary-input" type="color" class="input" style="height:40px;padding:3px;" />
+              </div>
+              <div class="field">
+                <label for="admin-pin-input">Set / Change Admin PIN</label>
+                <div style="display:flex;gap:6px;">
+                  <input id="admin-pin-input" type="text" class="input" placeholder="Enter new PIN (optional)" />
+                  <button id="clear-pin-btn" type="button" class="btn btn-sm" style="display:none;white-space:nowrap;">Clear PIN</button>
+                </div>
+              </div>
+              <div class="field" style="justify-content:flex-end;">
+                <button type="submit" class="btn btn-primary">Save Branding &amp; Theme</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Active Scorer Devices (Max 2)</h2>
+              <span id="devices-count-pill" class="pill">0 / 2 Used</span>
+            </div>
+            <p class="muted" style="margin-top:0;">
+              Strictly 2 devices can modify live scores at the same time. Release a slot to hand scoring control to another tablet or phone.
+            </p>
+            <div class="field" style="margin-bottom:12px;">
+              <label for="my-device-name-input">This Device Label</label>
+              <div style="display:flex;gap:8px;">
+                <input id="my-device-name-input" class="input" />
+                <button id="save-device-name-btn" type="button" class="btn">Rename</button>
+              </div>
+            </div>
+            <div id="active-devices-list" class="player-list"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px;">
+          <div class="card-header">
+            <h2 class="card-title">SQLite Database</h2>
+            <span id="db-engine-pill" class="pill pill-ok">SQLite Connected</span>
+          </div>
+          <div id="db-info-body" class="muted">Loading database stats...</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+            <a href="/api/db/download" class="btn btn-sm btn-primary" download="kspl.db">Download SQLite (.db)</a>
+            <a href="/api/db/export" class="btn btn-sm" download="kspl-backup.json">Export JSON Backup</a>
+            <button id="refresh-db-info-btn" type="button" class="btn btn-sm">Refresh Stats</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Wicket Modal -->
+  <div id="wicket-modal" class="modal-backdrop" style="display:none;">
+    <div class="card modal-card">
+      <div class="card-header">
+        <h3 class="card-title">Record Wicket</h3>
+        <button id="close-wicket-modal" class="btn btn-sm">Cancel</button>
+      </div>
+      <div class="form-grid" style="grid-template-columns:1fr;">
+        <div class="field">
+          <label for="wicket-type-select">Dismissal Type</label>
+          <select id="wicket-type-select" class="input">
+            <option value="Bowled">Bowled</option>
+            <option value="Caught">Caught</option>
+            <option value="LBW">LBW</option>
+            <option value="Run Out">Run Out</option>
+            <option value="Stumped">Stumped</option>
+            <option value="Hit Wicket">Hit Wicket</option>
+          </select>
+        </div>
+        <div class="field" id="wicket-batter-field" style="display:none;">
+          <label for="wicket-batter-select">Which Batter Was Run Out?</label>
+          <select id="wicket-batter-select" class="input">
+            <option value="striker">Striker</option>
+            <option value="nonStriker">Non-Striker</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="wicket-runs-select">Runs Completed on Delivery</label>
+          <select id="wicket-runs-select" class="input">
+            <option value="0">0 runs</option>
+            <option value="1">1 run</option>
+            <option value="2">2 runs</option>
+            <option value="3">3 runs</option>
+          </select>
+        </div>
+        <button id="confirm-wicket-btn" class="btn btn-danger" style="margin-top:6px;">Confirm Wicket</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Extras Modal -->
+  <div id="extras-modal" class="modal-backdrop" style="display:none;">
+    <div class="card modal-card">
+      <div class="card-header">
+        <h3 id="extras-modal-title" class="card-title">Record Extra</h3>
+        <button id="close-extras-modal" class="btn btn-sm">Cancel</button>
+      </div>
+      <p id="extras-modal-hint" class="muted" style="margin-top:0;"></p>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px;" id="extras-runs-grid"></div>
+    </div>
+  </div>
+
+  <script src="/js/theme.js"></script>
+  <script src="/js/common.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>
